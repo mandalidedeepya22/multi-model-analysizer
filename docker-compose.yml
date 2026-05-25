@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  document-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-document-analyzer
+    ports:
+      - "8501:8501"
+    volumes:
+      # Persist data
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+      - ./database:/app/database
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - STREAMLIT_SERVER_HEADLESS=true
+      # Optional: Set your own configurations
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    # Resource limits (optional)
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 4G
+    #     reservations:
+    #       memory: 2G
+
+  # Optional: Add a separate service for GPU support
+  # document-analyzer-gpu:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.gpu
+  #   container_name: ai-document-analyzer-gpu
+  #   ports:
+  #     - "8502:8501"
+  #   volumes:
+  #     - ./uploads:/app/uploads
+  #     - ./reports:/app/reports
+  #     - ./database:/app/database
+  #   environment:
+  #     - STREAMLIT_SERVER_PORT=8501
+  #     - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+  #     - STREAMLIT_SERVER_HEADLESS=true
+  #   restart: unless-stopped
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
